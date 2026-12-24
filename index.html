@@ -985,7 +985,8 @@ function login(){box=gate.lastChild.lastChild;gate.style.display='';card.style.d
 function home(u){box=gate.lastChild.lastChild;gate.style.display='';clear();db.doc('users/'+u.uid).get().then(function(d){
  var me=d.data();if(!me){el('p','الحساب ناقص، اعمل حساب بإيميل تاني.');return out()}
  if(me.classId)return room(u,me);
- el('p','أهلا '+me.name);
+ gate.style.display='none';card.style.display='';box=panel;clear();
+ el('p','أهلا '+me.name+'، دخول السيرفر اختياري، ذاكر براحتك.');
  if(me.role==='teacher'){var cn=field('اسم السيرفر (مثلا: فصل مستر أحمد)');
   btn('إنشاء سيرفر',function(){var code=Math.random().toString(36).slice(2,8).toUpperCase();return db.doc('classes/'+code).set({owner:u.uid,name:cn.value.trim()||('سيرفر '+me.name)}).then(function(){return join(u,me,code)})})}
  else{var cc=field('كود السيرفر من المعلم');btn('دخول السيرفر',function(){return join(u,me,cc.value.trim().toUpperCase())})}
