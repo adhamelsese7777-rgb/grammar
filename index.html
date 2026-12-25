@@ -1015,6 +1015,8 @@ function room(u,me){
   var list=el('div');el('h2','💬 شات الفصل');var chat=el('div');chat.className='chat';
   var msg=field('اكتب رسالة للفصل');msg.maxLength=300;
   btn('إرسال',function(){var t=msg.value.trim();if(!t)return;msg.value='';return base.collection('messages').add({uid:u.uid,name:me.name,text:t,at:Date.now(),r:{}})});
+  btn('🚪 خروج من السيرفر',function(){if(!confirm('تخرج من السيرفر؟ نقاط المعلم وامتحاناته هتتشال من رصيدك.'))return;clear();
+    return mine.delete().then(function(){return db.doc('users/'+u.uid).update({classId:''})}).then(function(){home(u)})});
   out();
   function beat(){mine.get().then(function(d){if(!d.exists)return db.doc('users/'+u.uid).update({classId:''}).then(function(){home(u)});var m=d.data();
     if(!get('pic')&&okpic(m.pic)){try{localStorage.setItem('pic',m.pic)}catch(e){}var pc=document.querySelector('.pic');if(pc){pc.style.backgroundImage='url('+m.pic+')';pc.firstChild.textContent=''}}
