@@ -1132,5 +1132,35 @@ function room(u,me){
 auth.onAuthStateChanged(function(u){if(signing)return;u?home(u):login()});
 })();
 </script>
+<style>
+@media screen{
+:root,:root[data-theme]{--bg:#0a0a0f!important;--card:#15151d!important;--ink:#f4f1e8!important;--main:#e2c275!important;--mark:#5a4718!important;color-scheme:dark}
+*{--u:#c9a24a!important}
+body{background:radial-gradient(90% 40% at 50% 0,#2a2140 0,#0a0a0f 70%) fixed #0a0a0f!important}
+header{background:linear-gradient(160deg,#1c1a27,#0e0d13)!important;border:1px solid #c9a24a55;border-radius:28px!important;box-shadow:0 20px 50px #000a,inset 0 1px #ffffff14;padding:26px 18px!important}
+header,header p,header h1,.who{color:#f4f1e8!important}
+header h1,.who{background:linear-gradient(90deg,#f8e7b0,#c9a24a,#f8e7b0);-webkit-background-clip:text;background-clip:text;color:transparent!important;letter-spacing:.5px}
+.pic{border-color:#0e0d13!important;box-shadow:0 0 0 2px #c9a24a,0 0 30px #c9a24a66!important}
+header input,.themes button,header>button,.rank{background:#ffffff0d!important;color:#f4f1e8!important;border:1px solid #c9a24a55!important}
+.themes button[aria-pressed=true]{background:#c9a24a!important;color:#14100a!important}
+details,.gate>div{background:linear-gradient(180deg,#171720,#121219)!important;border:1px solid #c9a24a38!important;border-radius:20px!important;box-shadow:0 10px 30px #0007}
+summary{background:transparent!important;padding:15px 18px!important}
+details[open]>summary{border-bottom:1px solid #c9a24a2e}
+summary::after{color:#c9a24a!important}
+section{background:#15151d}
+button{background:#1b1b25;color:#f4f1e8;border:1px solid #c9a24a55!important;border-radius:14px!important}
+nav{background:#0a0a0fcc!important;backdrop-filter:blur(14px)}
+button[aria-pressed=true],.q button.sel,.srv button.on{background:linear-gradient(135deg,#f6e3a8,#c9a24a 55%,#9c7a2b)!important;color:#14100a!important;box-shadow:0 6px 18px #c9a24a44}
+.q button.ok{border-color:#3fce6a!important}.q button.no{border-color:#ff5d62!important}
+input,textarea,select{background:#0e0e14!important;color:#f4f1e8!important;border:1px solid #c9a24a44!important;border-radius:14px!important}
+input:focus,textarea:focus{outline:2px solid #c9a24a}
+.gate{background:radial-gradient(90% 50% at 50% 0,#33264f,#07070b 75%)!important}
+.panel>h2,main>h2{color:#e2c275!important}
+.chat{border-color:#c9a24a38!important;background:#0e0e14}
+.mem{border-top:1px solid #c9a24a22!important}
+.mem i{box-shadow:0 0 0 2px #c9a24a88}
+.toast{background:#1c1a27!important;border:1px solid #c9a24a}
+}
+</style>
 </body>
 </html>
