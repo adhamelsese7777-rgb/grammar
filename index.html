@@ -1053,6 +1053,12 @@ function room(u,me){
   gate.style.display='none';card.style.display='';box=panel;clear();
   el('h2',c.data().name);if(owner)el('p','كود الدخول للطلاب: '+code);
   if(window.Notification&&Notification.permission==='default')btn('🔔 فعّل التنبيهات',function(){return Notification.requestPermission()});
+  el('h2','📚 شرح المعلم');
+  if(owner){var lt=field('عنوان الشرح'),lx=el('textarea');lx.placeholder='اكتب الشرح هنا';var ll=field('لينك فيديو أو ملف (اختياري)');
+   btn('نشر الشرح',function(){var t=lt.value.trim(),x=lx.value.trim(),l=ll.value.trim();
+    if(!t||!(x||l))return alert('اكتب العنوان والشرح أو اللينك');if(l&&!/^https?:\/\//i.test(l))return alert('اللينك لازم يبدأ بـ https://');
+    return base.collection('exams').add({kind:'lesson',title:t,text:x,link:l,at:Date.now()}).then(function(){lt.value=lx.value=ll.value='';toast('الشرح اتنشر')})})}
+  var lessons=el('div');
   el('h2','📝 امتحانات المعلم');
   if(owner){var tt=field('عنوان الامتحان'),qa=el('textarea');qa.placeholder='كل سؤال في سطر:\nالسؤال | الإجابة الصح | غلط | غلط';
    btn('نشر الامتحان',function(){var q=qa.value.split('\n').map(function(l){return l.trim()}).filter(function(l){var p=l.split('|');return p.length>=3&&p.every(function(x){return x.trim()})});
@@ -1062,6 +1068,23 @@ function room(u,me){
   var list=el('div'),view=el('div');el('h2','💬 شات الفصل');var chat=el('div');chat.className='chat';
   var msg=field('اكتب رسالة للفصل');msg.maxLength=300;
   btn('إرسال',function(){var t=msg.value.trim();if(!t)return;msg.value='';return base.collection('messages').add({uid:u.uid,name:me.name,text:t,at:Date.now(),r:{}})});
+  var rec=null,stopT,player=new Audio(),alive=true;
+  var mic=btn('🎤 فويس',function(){
+    if(rec){rec.stop();return}
+    if(!window.MediaRecorder||!navigator.mediaDevices)return alert('المتصفح ده مش بيدعم الفويس، افتح الموقع في Chrome');
+    mic.disabled=true;
+    return navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){var parts=[];mic.disabled=false;
+      function off(){st.getTracks().forEach(function(t){t.stop()})}
+      if(!alive)return off();
+      rec=new MediaRecorder(st,{audioBitsPerSecond:16000});
+      rec.ondataavailable=function(e){parts.push(e.data)};
+      rec.onstop=function(){clearTimeout(stopT);off();var type=rec.mimeType;rec=null;mic.textContent='🎤 فويس';if(!alive||!confirm('تبعت الفويس؟'))return;
+        var fr=new FileReader();fr.onload=function(){if(fr.result.length>700000)return alert('الفويس طويل، سجل أقصر');
+          base.collection('messages').add({uid:u.uid,name:me.name,text:'🎤 رسالة صوتية',audio:fr.result,at:Date.now(),r:{}}).catch(fail)};
+        fr.readAsDataURL(new Blob(parts,{type:type}))};
+      rec.start();mic.textContent='⏹️ وقّف وابعت';stopT=setTimeout(function(){if(rec)rec.stop()},60000)
+    },function(){mic.disabled=false;alert('لازم تسمح للموقع يستخدم المايك')})});
+  subs.push(function(){alive=false;player.pause();if(rec)rec.stop()});
   btn('🚪 خروج من السيرفر',function(){if(!confirm('تخرج من السيرفر؟ نقاط المعلم وامتحاناته هتتشال من رصيدك.'))return;clear();
     return mine.delete().then(function(){return db.doc('users/'+u.uid).update({classId:''})}).then(function(){home(u)})});
   out();
@@ -1081,6 +1104,7 @@ function room(u,me){
    });draw()},fail));
   function draw(){chat.textContent='';msgs.forEach(function(d){var m=d.data(),row=el('div','',chat);row.className='mem';avatar((people[m.uid]||{}).pic,row);
     var body=el('span','',row),p=el('div',m.name+': '+m.text,body);p.dir='auto';var r=m.r||{};
+    if(/^data:audio\//.test(m.audio||''))btn('▶️ تشغيل / إيقاف',function(){if(player.src===m.audio&&!player.paused)return player.pause();if(player.src!==m.audio)player.src=m.audio;return player.play()},body);
     ['👍','❤️','😂','🔥'].forEach(function(e){var n=Object.keys(r).filter(function(k){return r[k]===e}).length;var b=btn(e+(n?' '+n:''),function(){var up={};up['r.'+u.uid]=r[u.uid]===e?firebase.firestore.FieldValue.delete():e;return d.ref.update(up)},body);if(r[u.uid]===e)b.className='on'});
     if(owner||m.uid===u.uid)btn('🗑',function(){return d.ref.delete()},body)})}
   var first=true;
@@ -1089,10 +1113,14 @@ function room(u,me){
     if(fresh.length)toast(first?'💬 عندك '+fresh.length+' رسالة جديدة':'💬 '+fresh[0].doc.data().name+': '+fresh[0].doc.data().text);
     first=false;if(msgs.length)mark(msgs[msgs.length-1].data().at);chat.scrollTop=chat.scrollHeight},fail));
   var firstExam=true;
-  subs.push(base.collection('exams').orderBy('at','desc').limit(20).onSnapshot(function(s){exams.textContent='';
-    if(!owner&&s.docChanges().some(function(x){return x.type==='added'&&x.doc.data().at>since}))toast('📝 فيه امتحان جديد من المعلم');
-    firstExam=false;if(!s.size)el('p','لسه مفيش امتحانات',exams);
-    s.docs.forEach(function(d){var x=d.data(),b=el('div','',exams),res=d.ref.collection('results');el('p','• '+x.title,b);var area=el('div','',b);
+  subs.push(base.collection('exams').orderBy('at','desc').limit(60).onSnapshot(function(s){exams.textContent='';lessons.textContent='';if(!s.docs.some(function(d){return d.data().kind==='lesson'}))el('p','لسه مفيش شرح',lessons);
+    if(!owner&&s.docChanges().some(function(x){return x.type==='added'&&x.doc.data().at>since}))toast('📢 المعلم نزّل حاجة جديدة');
+    firstExam=false;if(!s.docs.some(function(d){return d.data().kind!=='lesson'}))el('p','لسه مفيش امتحانات',exams);
+    s.docs.forEach(function(d){var x=d.data();
+      if(x.kind==='lesson'){var box2=el('details','',lessons);el('summary',x.title,box2);var p=el('p',x.text||'',box2);p.dir='auto';p.style.whiteSpace='pre-wrap';
+        if(/^https?:\/\//i.test(x.link||'')){var a=el('a','🔗 افتح اللينك',box2);a.href=x.link;a.target='_blank';a.rel='noopener'}
+        if(owner)btn('حذف',function(){if(confirm('تحذف الشرح؟'))return d.ref.delete()},box2);return}
+      var b=el('div','',exams),res=d.ref.collection('results');el('p','• '+x.title,b);var area=el('div','',b);
      if(owner){btn('النتايج',function(){return res.get().then(function(r){area.textContent='';if(!r.size)el('p','لسه محدش حل',area);r.docs.forEach(function(k){var v=k.data();el('p',v.name+': '+v.score+' / '+v.total,area)})})},b);
        btn('حذف',function(){if(confirm('تحذف الامتحان؟'))return d.ref.delete()},b)}
      else res.doc(u.uid).get().then(function(k){
